@@ -14,7 +14,7 @@ This data is stored in `config/clickthrough-server/players.json`
 
 - Fabric (requires Fabric API)
 - NeoForge
-- Quilt
+- Quilt (26.4 and newer only)
 
 ## Behaviour
 
@@ -48,7 +48,7 @@ The Minecraft version is selected through a profile in `gradle/versions/`.
 Use `-Pmc_target` to select a profile explicitly:
 
 ```
-./gradlew build -Pmc_target="26.2"
+./gradlew build -Pmc_target="26.4"
 ```
 
 Profiles define the Minecraft version, loader versions, dependency ranges, and
