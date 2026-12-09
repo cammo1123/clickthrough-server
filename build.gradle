@@ -52,7 +52,7 @@ subprojects {
 	plugins.withId('maven-publish') {
 		tasks.withType(org.gradle.api.tasks.bundling.AbstractArchiveTask).configureEach {
 			archiveFileName = providers.provider {
-				"${archiveBaseName.get()}-${archiveVersion.get()}-${project.minecraft_version}.${archiveExtension.get()}"
+				"${archiveBaseName.get()}-${archiveVersion.get()}-${project.minecraft_version}${archiveClassifier.getOrElse('') ? '-' + archiveClassifier.get() : ''}.${archiveExtension.get()}"
 			}
 		}
 
