@@ -19,11 +19,11 @@
 		"depends": [
 			{
 				"id": "quilt_loader",
-				"versions": ">=${quilt_loader_version}"
+				"versions": "${loader_range}"
 			},
 			{
 				"id": "minecraft",
-				"versions": "${minecraft_supported_versions}"
+				"versions": "${minecraft_range}"
 			}
 		]
 	},

@@ -1,0 +1,19 @@
+deps.quilt_loader = "0.30.1"
+
+["26.2"]
+minecraft.releases = ["26.2"]
+deps.fabric_loader = "0.19.5"
+deps.fabric_api = "0.160.0+26.2"
+deps.neoforge = "26.2.0.95"
+
+["26.3"]
+minecraft.releases = ["26.3"]
+deps.fabric_loader = "0.19.5"
+deps.fabric_api = "0.170.0+26.3"
+deps.neoforge = "26.3.0.119"
+
+["26.4"]
+minecraft.releases = ["26.4", "26.4.1"]
+deps.fabric_loader = "0.20.1"
+deps.fabric_api = "0.170.1+26.4.1"
+deps.neoforge = "26.4.1.7-beta"

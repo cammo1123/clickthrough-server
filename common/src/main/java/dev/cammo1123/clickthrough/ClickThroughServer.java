@@ -14,7 +14,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
@@ -40,8 +39,8 @@ public final class ClickThroughServer {
 		}
 	}
 
-	public static ClickThroughServer init(Platform platform) {
-		return new ClickThroughServer(platform.getConfigDir());
+	public static ClickThroughServer init(Path configDir) {
+		return new ClickThroughServer(configDir);
 	}
 
 	private String listModes() {
@@ -72,12 +71,12 @@ public final class ClickThroughServer {
 		return openContainerBehind(serverPlayer, level, clickTarget.frontPos(), clickTarget.facing());
 	}
 
-	public InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
+	public InteractionResult onUseBlock(Player player, Level level, BlockHitResult hitResult) {
 		BlockPos pos = hitResult.getBlockPos();
 		return handle(player, level, clickTarget(pos, level.getBlockState(pos)));
 	}
 
-	public InteractionResult onUseEntity(Player player, Level level, InteractionHand hand, Entity entity) {
+	public InteractionResult onUseEntity(Player player, Level level, Entity entity) {
 		return handle(player, level, clickTarget(entity));
 	}
 

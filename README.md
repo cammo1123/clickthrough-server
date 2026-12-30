@@ -10,11 +10,15 @@ It also allows for individual players to disable it, with the command
 
 This data is stored in `config/clickthrough-server/players.json`
 
-## Supported loaders
+## Supported versions
 
-- Fabric (requires Fabric API)
-- NeoForge
-- Quilt (26.4 and newer only)
+| Minecraft     | Fabric | NeoForge | Quilt |
+| ------------- | ------ | -------- | ----- |
+| 26.4 - 26.4.1 | Yes    | Yes      | Yes   |
+| 26.3          | Yes    | Yes      | Yes   |
+| 26.2          | Yes    | Yes      | Yes   |
+
+Fabric also requires Fabric API.
 
 ## Behaviour
 
@@ -44,27 +48,55 @@ Each mode accepts one of:
 ./gradlew build
 ```
 
-The Minecraft version is selected through a profile in `gradle/versions/`.
-Use `-Pmc_target` to select a profile explicitly:
+This builds every Minecraft version and loader at once and collects the mod jars
+in `build/libs/<mod version>/`, named
+`clickthrough_server-<loader>-<mod version>-<minecraft>.jar`. Drop the one
+matching your server into its `mods/` folder.
+
+To build a single target, use its project path:
 
 ```
-./gradlew build -Pmc_target="26.4"
+./gradlew :fabric:26.4:build
 ```
 
-Profiles define the Minecraft version, loader versions, dependency ranges, and
-the loaders included in the build. Validate every profile with:
+The build needs Java 25, which `mise install` provides. Gradle downloads it if it
+is missing.
 
+## Multiple Minecraft versions
+
+All versions are built from one source tree with
+[Stonecutter](https://stonecutter.kikugie.dev/). Each module (`common`, `fabric`,
+`neoforge`, `quilt`) is a branch with one subproject per Minecraft version.
+
+- `settings.gradle.kts` lists the versions each module is built for.
+- `stonecutter.properties.toml` holds the loader versions and published game versions.
+  Dependency ranges are derived from them.
+- `gradle/libs.versions.toml` holds the Gradle plugin versions.
+
+Code that differs between versions uses Stonecutter comments:
+
+```java
+//? if >=26.4 {
+newApi();
+//?} else {
+/*oldApi();
+*///?}
 ```
-./gradlew validateProfiles
-```
 
-The release workflow requires the profile name as its `minecraft_profile`
-input and validates that the corresponding profile exists before building.
+The sources are checked in for 26.4. Run `./gradlew "Set active project to 26.3"`
+to work on another version, and `./gradlew "Reset active project"` before
+committing.
 
-The built jars will be in `build/libs/` under `fabric/`, `neoforge/` and
-`quilt/`. Drop the one matching your server's loader into your server's `mods/`
-folder alongside the compatible loader/API:
+### Adding a version
 
-- `fabric/build/libs/clickthrough_server-fabric-*.jar` - needs Fabric Loader + Fabric API
-- `neoforge/build/libs/clickthrough_server-neoforge-*.jar` - needs NeoForge
-- `quilt/build/libs/clickthrough_server-quilt-*.jar` - needs Quilt Loader
+- **Hotfix** (such as 26.4.2): raise the version the line compiles against in
+  `settings.gradle.kts`, then update its dependencies and `minecraft.releases` in
+  `stonecutter.properties.toml`.
+- **New release line** (such as 26.5): add it to `settings.gradle.kts` and add its
+  table to `stonecutter.properties.toml`.
+
+## Releasing
+
+Bump `version` in `gradle.properties`, push it, then run the **Publish** workflow
+with the release notes. It publishes every jar to Modrinth and to one GitHub
+release.
