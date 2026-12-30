@@ -31,7 +31,7 @@ public final class ClickThroughServerNeoForge {
 	}
 
 	private void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-		InteractionResult result = clickThroughServer.onUseBlock(event.getEntity(), event.getLevel(), event.getHitVec());
+		InteractionResult result = clickThroughServer.onUseBlock(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
 		handleAndCancel(result, r -> {
 			event.setCanceled(true);
 			event.setCancellationResult(r);
@@ -39,7 +39,7 @@ public final class ClickThroughServerNeoForge {
 	}
 
 	private void onRightClickEntity(PlayerInteractEvent.EntityInteract event) {
-		InteractionResult result = clickThroughServer.onUseEntity(event.getEntity(), event.getLevel(), event.getTarget());
+		InteractionResult result = clickThroughServer.onUseEntity(event.getEntity(), event.getLevel(), event.getHand(), event.getTarget());
 		handleAndCancel(result, r -> {
 			event.setCanceled(true);
 			event.setCancellationResult(r);

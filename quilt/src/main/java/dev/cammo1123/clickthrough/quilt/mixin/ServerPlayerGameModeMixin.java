@@ -22,7 +22,7 @@ public class ServerPlayerGameModeMixin {
 			return;
 		}
 
-		InteractionResult result = core.onUseBlock(player, level, hitResult);
+		InteractionResult result = core.onUseBlock(player, level, hand, hitResult);
 		if (result != InteractionResult.PASS) {
 			cir.setReturnValue(result);
 		}

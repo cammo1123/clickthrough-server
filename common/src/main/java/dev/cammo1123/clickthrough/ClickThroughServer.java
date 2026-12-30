@@ -13,16 +13,20 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EnderChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class ClickThroughServer {
 	public static final Logger LOGGER = LogUtils.getLogger();
@@ -57,7 +61,7 @@ public final class ClickThroughServer {
 		return modes.toString();
 	}
 
-	private InteractionResult handle(Player player, Level level, Optional<ClickTarget> target) {
+	private InteractionResult handle(Player player, Level level, InteractionHand hand, Optional<ClickTarget> target) {
 		ServerPlayer serverPlayer = serverPlayerOrNull(player, level);
 		if (serverPlayer == null || target.isEmpty()) {
 			return InteractionResult.PASS;
@@ -68,16 +72,16 @@ public final class ClickThroughServer {
 			return InteractionResult.PASS;
 		}
 
-		return openContainerBehind(serverPlayer, level, clickTarget.frontPos(), clickTarget.facing());
+		return openContainerBehind(serverPlayer, hand, clickTarget);
 	}
 
-	public InteractionResult onUseBlock(Player player, Level level, BlockHitResult hitResult) {
+	public InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
 		BlockPos pos = hitResult.getBlockPos();
-		return handle(player, level, clickTarget(pos, level.getBlockState(pos)));
+		return handle(player, level, hand, clickTarget(pos, level.getBlockState(pos)));
 	}
 
-	public InteractionResult onUseEntity(Player player, Level level, Entity entity) {
-		return handle(player, level, clickTarget(entity));
+	public InteractionResult onUseEntity(Player player, Level level, InteractionHand hand, Entity entity) {
+		return handle(player, level, hand, clickTarget(entity));
 	}
 
 	public void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -114,17 +118,39 @@ public final class ClickThroughServer {
 		return ClickType.ofEntity(entity).map(type -> new ClickTarget(type, hangingEntity.getDirection(), hangingEntity.blockPosition()));
 	}
 
-	private static InteractionResult openContainerBehind(ServerPlayer player, Level level, BlockPos frontPos, Direction facing) {
-		BlockPos behindPos = frontPos.relative(facing.getOpposite());
-		BlockState behindState = level.getBlockState(behindPos);
-		MenuProvider menuProvider = behindState.getMenuProvider(level, behindPos);
+	private static InteractionResult openContainerBehind(ServerPlayer player, InteractionHand hand, ClickTarget target) {
+		ServerLevel level = player.level();
+		BlockPos behindPos = target.frontPos().relative(target.facing().getOpposite());
 
-		if (menuProvider == null) {
+		if (!isContainer(level, behindPos) || !level.mayInteract(player, behindPos)) {
 			return InteractionResult.PASS;
 		}
 
-		player.openMenu(menuProvider);
-		return InteractionResult.SUCCESS;
+		// Clients also click with the off hand when the main hand does nothing on their side.
+		if (hand == InteractionHand.OFF_HAND) {
+			return InteractionResult.CONSUME;
+		}
+
+		return useContainer(player, level, new BlockHitResult(Vec3.atCenterOf(behindPos), target.facing(), behindPos, false));
+	}
+
+	private static boolean isContainer(Level level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		return state.getBlock() instanceof EnderChestBlock || state.getMenuProvider(level, pos) != null;
+	}
+
+	private static InteractionResult useContainer(ServerPlayer player, ServerLevel level, BlockHitResult hitResult) {
+		// Sneaking with an item in hand skips the block, which would break CLICKTHROUGH_WHEN_SNEAKING.
+		boolean sneaking = player.isShiftKeyDown();
+		player.setShiftKeyDown(false);
+
+		try {
+			// Goes through the game mode so other mods, such as claim protection, can deny it.
+			InteractionResult result = player.gameMode.useItemOn(player, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hitResult);
+			return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.PASS;
+		} finally {
+			player.setShiftKeyDown(sneaking);
+		}
 	}
 
 	private record ClickTarget(ClickType type, Direction facing, BlockPos frontPos) {

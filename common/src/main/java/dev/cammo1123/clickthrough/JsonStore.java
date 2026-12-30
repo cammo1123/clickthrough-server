@@ -16,8 +16,8 @@ import java.nio.file.StandardCopyOption;
 
 /**
  * Loads and saves a single JSON document under
-	 * {@code config/clickthrough_server/}. Subclasses supply the document type,
-	 * its current version, and an optional {@link #migrate(JsonObject, int, int)}
+ * {@code config/clickthrough-server/}. Subclasses supply the document type,
+ * its current version, and an optional {@link #migrate(JsonObject, int, int)}
  * transform for older schemas; everything else (load-or-create, version
  * checks, migrations, pretty printing, atomic writes) is shared so new
  * persisted features only add a small subclass.
@@ -40,35 +40,60 @@ abstract class JsonStore<T> {
 
 	private T loadOrCreate(T defaults) {
 		if (Files.exists(path)) {
-			try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-				JsonObject root = GSON.fromJson(reader, JsonObject.class);
-
-				int from = versionOf(root);
-				if (from != currentVersion()) {
-					ClickThroughServer.LOGGER.warn(
-							"{} is version {}, expected {}; migrating it in place",
-							path.getFileName(), from, currentVersion());
-					if (!migrate(root, from, currentVersion())) {
-						ClickThroughServer.LOGGER.warn("Unsupported version for {}, resetting to defaults", path.getFileName());
-						save(GSON.toJsonTree(defaults, dataType()).getAsJsonObject());
-						return defaults;
-					}
-
-					root.addProperty(VERSION_FIELD, currentVersion());
-					save(root);
-				}
-
-				T loaded = GSON.fromJson(root, dataType());
+			try {
+				T loaded = load();
 				if (loaded != null && isValid(loaded)) {
 					return loaded;
 				}
+				ClickThroughServer.LOGGER.warn("{} is not usable, falling back to defaults", path.getFileName());
 			} catch (IOException | RuntimeException e) {
 				ClickThroughServer.LOGGER.warn("Failed to read {}, falling back to defaults", path.getFileName(), e);
+			}
+
+			if (!backUp()) {
+				return defaults;
 			}
 		}
 
 		save(GSON.toJsonTree(defaults, dataType()).getAsJsonObject());
 		return defaults;
+	}
+
+	private T load() throws IOException {
+		JsonObject root;
+		try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+			root = GSON.fromJson(reader, JsonObject.class);
+		}
+		if (root == null) {
+			return null;
+		}
+
+		int from = versionOf(root);
+		if (from != currentVersion()) {
+			ClickThroughServer.LOGGER.warn(
+					"{} is version {}, expected {}; migrating it in place",
+					path.getFileName(), from, currentVersion());
+			if (!migrate(root, from, currentVersion())) {
+				return null;
+			}
+
+			root.addProperty(VERSION_FIELD, currentVersion());
+			save(root);
+		}
+
+		return GSON.fromJson(root, dataType());
+	}
+
+	private boolean backUp() {
+		Path backup = path.resolveSibling(path.getFileName() + ".bak");
+		try {
+			Files.move(path, backup, StandardCopyOption.REPLACE_EXISTING);
+			ClickThroughServer.LOGGER.warn("Kept the unreadable {} as {}", path.getFileName(), backup.getFileName());
+			return true;
+		} catch (IOException e) {
+			ClickThroughServer.LOGGER.warn("Failed to back up {}, leaving it untouched", path.getFileName(), e);
+			return false;
+		}
 	}
 
 	private static int versionOf(JsonObject root) {
