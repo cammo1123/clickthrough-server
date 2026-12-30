@@ -1,10 +1,15 @@
 plugins {
 	id("clickthrough.java-conventions")
-	alias(libs.plugins.fabric.loom)
+	alias(libs.plugins.moddevgradle)
 }
 
 val gametest = sourceSets.create("gametest") {
-	compileClasspath += sourceSets.main.get().compileClasspath
+	if (sc.current.parsed < "26.1") {
+		java.exclude("**/QuiltGameTestLauncher.java")
+	}
+	if (sc.current.parsed < "1.21.11") {
+		resources.exclude("pack.mcmeta")
+	}
 }
 
 java {
@@ -13,9 +18,18 @@ java {
 	}
 }
 
-dependencies {
-	minecraft("com.mojang:minecraft:${sc.current.version}")
+repositories {
+	maven("https://maven.fabricmc.net/") { name = "Fabric" }
+}
 
+neoForge {
+	enable {
+		neoFormVersion = sc.properties["deps.neoform"]
+		enabledSourceSets = sourceSets
+	}
+}
+
+dependencies {
 	"gametestCompileOnly"("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
 	"gametestCompileOnly"(libs.sponge.mixin)
 

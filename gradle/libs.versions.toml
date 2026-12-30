@@ -1,5 +1,6 @@
 [versions]
 changelog = "2.5.0"
+fabric-installer = "2.0.1"
 fabric-loom = "1.20.2"
 junit = "6.1.3"
 mod-publish = "2.2.1"
@@ -23,4 +24,5 @@ stonecutter = { module = "dev.kikugie:stonecutter", version.ref = "stonecutter" 
 [plugins]
 changelog = { id = "org.jetbrains.changelog", version.ref = "changelog" }
 fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "fabric-loom" }
+fabric-loom-remap = { id = "net.fabricmc.fabric-loom-remap", version.ref = "fabric-loom" }
 moddevgradle = { id = "net.neoforged.moddev", version.ref = "moddevgradle" }

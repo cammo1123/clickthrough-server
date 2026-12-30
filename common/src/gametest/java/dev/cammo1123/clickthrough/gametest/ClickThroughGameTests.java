@@ -7,12 +7,10 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -20,6 +18,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.WallSignBlock;
+
+//? if >=1.21.11 {
+import net.minecraft.world.entity.decoration.painting.Painting;
+//?} else
+//import net.minecraft.world.entity.decoration.Painting;
 
 public final class ClickThroughGameTests {
 	public static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
@@ -118,7 +121,7 @@ public final class ClickThroughGameTests {
 		TESTS.put("opening_counts_as_using_the_chest", helper -> withPlayer(helper, player -> {
 			placeSignOn(helper, Blocks.CHEST);
 			player.clickBlock(FRONT, FACING);
-			helper.assertTrue(player.stat(Stats.OPEN_CHEST) == 1, "Opening the chest was not counted");
+			helper.assertTrue(player.chestsOpened() == 1, "Opening the chest was not counted");
 		}));
 
 		TESTS.put("lever_behind_sign_is_not_pulled", helper -> withPlayer(helper, player -> {

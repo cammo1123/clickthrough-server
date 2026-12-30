@@ -1,10 +1,11 @@
 # Changelog
 
-Notable changes for players and server owners, in the
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. See
-[Releasing](README.md#releasing) for how this file is used.
-
 ## [Unreleased]
+
+### Added
+
+- Support for Minecraft 26.1 to 26.1.2.
+- Support for Minecraft 1.21.11 and 1.21.1 on Fabric and NeoForge.
 
 ## [0.1.0] - 2026-12-31
 

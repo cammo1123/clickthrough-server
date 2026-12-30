@@ -3,7 +3,10 @@ package dev.cammo1123.clickthrough;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.ItemFrame;
+//? if >=1.21.11 {
 import net.minecraft.world.entity.decoration.painting.Painting;
+//?} else
+//import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.level.block.WallHangingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.state.BlockState;

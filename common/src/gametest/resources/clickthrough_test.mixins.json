@@ -3,7 +3,7 @@
 	"minVersion": "0.8",
 	"package": "dev.cammo1123.clickthrough.gametest.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": ["BuiltinTestFunctionsMixin", "ServerGamePacketListenerImplAccessor", "ServerLevelMixin", "ServerPlayerGameModeMixin"],
+	"mixins": ["ServerGamePacketListenerImplAccessor", "ServerLevelMixin", "ServerPlayerGameModeMixin", "TestRegistrationMixin"],
 	"injectors": {
 		"defaultRequire": 1
 	}
