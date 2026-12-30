@@ -21,7 +21,7 @@ public class PlayerMixin {
 			return;
 		}
 		Player self = (Player) (Object) this;
-		InteractionResult result = core.onUseEntity(self, self.level(), entity);
+		InteractionResult result = core.onUseEntity(self, self.level(), hand, entity);
 		if (result != InteractionResult.PASS) {
 			cir.setReturnValue(result);
 		}

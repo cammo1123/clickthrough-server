@@ -14,8 +14,8 @@ public class ClickThroughServerFabric implements ModInitializer {
 	public void onInitialize() {
 		clickThroughServer = ClickThroughServer.init(FabricLoader.getInstance().getConfigDir());
 
-		UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> clickThroughServer.onUseBlock(player, level, hitResult));
-		UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> clickThroughServer.onUseEntity(player, level, entity));
+		UseBlockCallback.EVENT.register(clickThroughServer::onUseBlock);
+		UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> clickThroughServer.onUseEntity(player, level, hand, entity));
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> clickThroughServer.registerCommand(dispatcher));
 	}
 }
