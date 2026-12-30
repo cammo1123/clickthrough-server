@@ -5,6 +5,7 @@ plugins {
 }
 
 val stonecutter = the<StonecutterBuildExtension>()
+val javaVersion = if (stonecutter.current.parsed >= "26.1") 25 else 21
 val baseName = providers.gradleProperty("base_name").get()
 
 base {
@@ -13,13 +14,13 @@ base {
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(25)
+		languageVersion = JavaLanguageVersion.of(javaVersion)
 	}
 	withSourcesJar()
 }
 
 tasks.withType<JavaCompile>().configureEach {
-	options.release = 25
+	options.release = javaVersion
 }
 
 tasks.withType<AbstractArchiveTask>().configureEach {

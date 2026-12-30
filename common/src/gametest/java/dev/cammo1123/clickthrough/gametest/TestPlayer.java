@@ -5,9 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
-import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -17,6 +15,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+//? if >=1.21.11
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+
 /** Clicks by sending packets, because each loader hooks a different step of handling them. */
 record TestPlayer(GameTestHelper helper, ServerPlayer player) {
 	static TestPlayer join(GameTestHelper helper, BlockPos pos) {
@@ -25,6 +26,7 @@ record TestPlayer(GameTestHelper helper, ServerPlayer player) {
 		player.connection.teleport(position.x, position.y, position.z, 0, 0);
 		// Clicks are ignored until the client confirms the teleport and has loaded.
 		((ServerGamePacketListenerImplAccessor) player.connection).setAwaitingPositionFromClient(null);
+		//? if >=1.21.11
 		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		return new TestPlayer(helper, player);
 	}
@@ -44,7 +46,12 @@ record TestPlayer(GameTestHelper helper, ServerPlayer player) {
 	}
 
 	void clickEntity(Entity entity, InteractionHand hand) {
+		//? if >=26.1 {
 		player.connection.handleInteract(new ServerboundInteractPacket(entity.getId(), hand, Vec3.ZERO, player.isShiftKeyDown()));
+		//?} else {
+		/*player.connection.handleInteract(ServerboundInteractPacket.createInteractionPacket(entity, player.isShiftKeyDown(), hand, Vec3.ZERO));
+		player.connection.handleInteract(ServerboundInteractPacket.createInteractionPacket(entity, player.isShiftKeyDown(), hand));
+		*///?}
 	}
 
 	void hold(InteractionHand hand, ItemStack stack) {
@@ -63,8 +70,8 @@ record TestPlayer(GameTestHelper helper, ServerPlayer player) {
 		helper.getLevel().getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack(), command);
 	}
 
-	int stat(Identifier stat) {
-		return player.getStats().getValue(Stats.CUSTOM.get(stat));
+	int chestsOpened() {
+		return player.getStats().getValue(Stats.CUSTOM.get(Stats.OPEN_CHEST));
 	}
 
 	AbstractContainerMenu menu() {
@@ -72,6 +79,7 @@ record TestPlayer(GameTestHelper helper, ServerPlayer player) {
 	}
 
 	void assertOpen(boolean open) {
-		helper.assertTrue((menu() != player.inventoryMenu) == open, open ? "The container did not open" : "The container opened");
+		int timesOpened = menu().containerId;
+		helper.assertTrue(timesOpened == (open ? 1 : 0), "The container opened " + timesOpened + " times");
 	}
 }

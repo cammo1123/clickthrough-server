@@ -9,13 +9,18 @@ val stonecutter = the<StonecutterBuildExtension>()
 val loader = stonecutter.branch.id
 val minecraft = stonecutter.current.project
 val baseName = providers.gradleProperty("base_name").get()
-val (major, minor) = minecraft.split(".").map(String::toInt)
-val nextMinecraft = "$major.${minor + 1}"
+val obfuscated = stonecutter.current.parsed < "26.1"
+val releaseLine = minecraft.removePrefix("1.")
+val (major, minor) = releaseLine.split(".").map(String::toInt)
+val nextReleaseLine = "$major.${minor + 1}"
 
-val minecraftRange = if (loader == "neoforge") "[$minecraft,$nextMinecraft)" else "~$minecraft"
+val minecraftRange = when {
+	loader == "neoforge" -> if (obfuscated) "[$minecraft]" else "[$minecraft,$nextReleaseLine)"
+	else -> if (obfuscated) minecraft else "~$minecraft"
+}
 val loaderRange = when (loader) {
 	// Maven orders 26.4.0.0-beta before 26.4, so the lower bound has to name the beta.
-	"neoforge" -> "[$minecraft.0.0-beta,$nextMinecraft)"
+	"neoforge" -> "[$releaseLine.0${if (obfuscated) "" else ".0"}-beta,$nextReleaseLine)"
 	else -> ">=${stonecutter.properties["deps.${loader}_loader"]}"
 }
 
@@ -98,8 +103,11 @@ val prepareGametest = tasks.register<Sync>("prepareGametest") {
 	from(rootProject.file("common/src/gametest/config")) {
 		into("config/clickthrough-server")
 	}
-	from(gametestMod) {
-		into("mods")
+	// Obfuscated Fabric versions need the test mod remapped, so their build script adds it.
+	if (loader != "fabric" || !obfuscated) {
+		from(gametestMod) {
+			into("mods")
+		}
 	}
 	into(layout.buildDirectory.dir("gametest"))
 }
@@ -108,7 +116,7 @@ val gametestSlots = gradle.sharedServices.registerIfAbsent("gametestSlots", Game
 	maxParallelUsages = 2
 }
 
-tasks.withType<JavaExec>().named { it == "runGametest" }.configureEach {
+tasks.named { it == "runGametest" }.configureEach {
 	dependsOn(prepareGametest)
 	usesService(gametestSlots)
 
@@ -129,7 +137,7 @@ tasks.check {
 val collectJars = tasks.register<Copy>("collectJars") {
 	group = "build"
 	description = "Copies the mod jar into the root build/libs/<mod version> directory."
-	from(tasks.jar)
+	from(publishMods.file)
 	into(rootProject.layout.buildDirectory.dir("libs/${project.version}"))
 }
 

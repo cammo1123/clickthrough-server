@@ -119,7 +119,7 @@ public final class ClickThroughServer {
 	}
 
 	private static InteractionResult openContainerBehind(ServerPlayer player, InteractionHand hand, ClickTarget target) {
-		ServerLevel level = player.level();
+		ServerLevel level = (ServerLevel) player.level();
 		BlockPos behindPos = target.frontPos().relative(target.facing().getOpposite());
 
 		if (!isContainer(level, behindPos) || !level.mayInteract(player, behindPos)) {
