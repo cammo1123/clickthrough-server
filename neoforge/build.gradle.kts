@@ -9,6 +9,10 @@ neoForge {
 	runs {
 		register("client") { client() }
 		register("server") { server() }
+		register("gametest") {
+			type = "gameTestServer"
+			gameDirectory = layout.buildDirectory.dir("gametest")
+		}
 	}
 
 	mods {

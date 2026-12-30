@@ -36,11 +36,17 @@ This is configurable per object type in `config/clickthrough-server/config.json`
 }
 ```
 
+If this file or `players.json` cannot be read, it is kept as `<name>.bak` and
+replaced with the defaults.
+
 Each mode accepts one of:
 
 - `NORMAL`                      - click-through disabled, vanilla behaviour.
 - `NORMAL_WHEN_SNEAKING`        - click-through by default, normal while sneaking.
 - `CLICKTHROUGH_WHEN_SNEAKING`  - normal by default, click-through while sneaking.
+
+Only containers are opened, and only where the player could open them directly:
+spawn protection and other mods can still deny it.
 
 ## Building
 
@@ -61,6 +67,20 @@ To build a single target, use its project path:
 
 The build needs Java 25, which `mise install` provides. Gradle downloads it if it
 is missing.
+
+## Testing
+
+`./gradlew build` also runs the unit tests and starts a test server for every
+Minecraft version and loader, where simulated players click on signs, frames and
+paintings. To run the game tests of a single target:
+
+```
+./gradlew :fabric:26.4:runGametest
+```
+
+The game tests live in `common/src/gametest`. A new one needs an entry in
+`ClickThroughGameTests` and a file in
+`resources/data/clickthrough_test/test_instance`.
 
 ## Multiple Minecraft versions
 

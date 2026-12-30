@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:function",
+	"function": "clickthrough_test:protected_container_stays_closed",
+	"environment": "minecraft:default",
+	"structure": "minecraft:empty",
+	"max_ticks": 20,
+	"padding": 4,
+	"sky_access": true
+}

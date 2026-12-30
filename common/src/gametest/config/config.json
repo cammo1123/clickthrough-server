@@ -1,0 +1,6 @@
+{
+	"version": 2,
+	"modes": {
+		"GLOW_ITEM_FRAMES": "CLICKTHROUGH_WHEN_SNEAKING"
+	}
+}

@@ -1,0 +1,8 @@
+{
+	"schemaVersion": 1,
+	"id": "clickthrough_test",
+	"version": "1.0.0",
+	"name": "ClickThrough Server Game Tests",
+	"environment": "*",
+	"mixins": ["clickthrough_test.mixins.json"]
+}
