@@ -1,0 +1,11 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "clickthrough_test"
+version = "1.0.0"
+displayName = "ClickThrough Server Game Tests"
+
+[[mixins]]
+config = "clickthrough_test.mixins.json"

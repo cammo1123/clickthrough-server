@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:function",
+	"function": "clickthrough_test:lever_behind_sign_is_not_pulled",
+	"environment": "minecraft:default",
+	"structure": "minecraft:empty",
+	"max_ticks": 20,
+	"padding": 4,
+	"sky_access": true
+}

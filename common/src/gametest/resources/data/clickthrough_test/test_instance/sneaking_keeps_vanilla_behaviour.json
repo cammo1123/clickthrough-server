@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:function",
+	"function": "clickthrough_test:sneaking_keeps_vanilla_behaviour",
+	"environment": "minecraft:default",
+	"structure": "minecraft:empty",
+	"max_ticks": 20,
+	"padding": 4,
+	"sky_access": true
+}

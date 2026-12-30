@@ -9,6 +9,16 @@ dependencies {
 	implementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
 }
 
+loom {
+	runs {
+		create("gametest") {
+			server()
+			runDir = "build/gametest"
+			property("fabric-api.gametest")
+		}
+	}
+}
+
 publishMods {
 	modrinth {
 		requires("fabric-api")

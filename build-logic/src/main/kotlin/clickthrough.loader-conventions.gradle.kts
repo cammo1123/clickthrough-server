@@ -37,21 +37,41 @@ val commonSources = configurations.create("commonSources") {
 		attribute(DocsType.DOCS_TYPE_ATTRIBUTE, objects.named(DocsType.SOURCES))
 	}
 }
+val gametestMod = configurations.create("gametestMod") {
+	isCanBeConsumed = false
+	isTransitive = false
+	attributes {
+		attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+		attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.JAR))
+	}
+}
 
 dependencies {
-	implementation(project(commonPath))
+	compileOnly(project(commonPath))
+	gametestMod(project(commonPath)) {
+		capabilities { requireFeature("gametest") }
+	}
 	commonClasses(project(commonPath))
 	commonSources(project(commonPath))
 }
 
-fun Jar.bundle(configuration: Configuration) {
+fun CopySpec.bundle(configuration: Configuration) {
 	from(configuration.elements.map { files -> files.map { zipTree(it) } }) {
 		exclude("META-INF/MANIFEST.MF")
 	}
 }
 
-tasks.jar {
+val unpackCommon = tasks.register<Sync>("unpackCommon") {
 	bundle(commonClasses)
+	into(layout.buildDirectory.dir("common"))
+}
+
+// NeoForge only links the common classes to Minecraft when they are part of the mod itself.
+sourceSets.main {
+	output.dir(unpackCommon)
+}
+
+tasks.jar {
 	from(rootProject.file("LICENSE")) {
 		rename { "${it}_$baseName" }
 	}
@@ -72,6 +92,38 @@ tasks.processResources {
 	filesMatching(listOf("fabric.mod.json", "quilt.mod.json", "META-INF/neoforge.mods.toml")) {
 		expand(metadata)
 	}
+}
+
+val prepareGametest = tasks.register<Sync>("prepareGametest") {
+	from(rootProject.file("common/src/gametest/config")) {
+		into("config/clickthrough-server")
+	}
+	from(gametestMod) {
+		into("mods")
+	}
+	into(layout.buildDirectory.dir("gametest"))
+}
+
+val gametestSlots = gradle.sharedServices.registerIfAbsent("gametestSlots", GametestSlots::class) {
+	maxParallelUsages = 2
+}
+
+tasks.withType<JavaExec>().named { it == "runGametest" }.configureEach {
+	dependsOn(prepareGametest)
+	usesService(gametestSlots)
+
+	val log = layout.buildDirectory.file("gametest/logs/latest.log")
+	val tests = rootProject.fileTree("common/src/gametest/resources/data/clickthrough_test/test_instance")
+	// The exit code is also 0 when the server fails to start or finds no tests.
+	doLast {
+		val passed = Regex("All (\\d+) required tests passed").find(log.get().asFile.readText())
+		val count = passed?.groupValues?.get(1)?.toInt() ?: 0
+		check(count >= tests.files.size) { "Expected ${tests.files.size} passing game tests, found $count" }
+	}
+}
+
+tasks.check {
+	dependsOn("runGametest")
 }
 
 val collectJars = tasks.register<Copy>("collectJars") {

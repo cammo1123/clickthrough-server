@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:function",
+	"function": "clickthrough_test:off_hand_item_stays_out_of_frame",
+	"environment": "minecraft:default",
+	"structure": "minecraft:empty",
+	"max_ticks": 20,
+	"padding": 4,
+	"sky_access": true
+}
