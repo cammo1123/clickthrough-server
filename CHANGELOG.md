@@ -1,0 +1,40 @@
+# Changelog
+
+Notable changes for players and server owners, in the
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. See
+[Releasing](README.md#releasing) for how this file is used.
+
+## [Unreleased]
+
+### Added
+
+- Support for Minecraft 26.4.1.
+- New builds for Minecraft 26.2 and 26.3, including Quilt.
+- Ender chests can be opened through signs, item frames and paintings.
+
+### Changed
+
+- Opening a container this way now counts in statistics and angers piglins, like a normal click.
+
+### Fixed
+
+- Containers inside protected areas can no longer be opened through a sign, item frame or painting outside them. Other mods, such as claim mods, can now block it too.
+- A `config.json` or `players.json` that can't be read is kept as a `.bak` file instead of being overwritten with the defaults.
+- Paintings no longer open the container twice.
+
+## [0.0.4-alpha] - 2026-12-09
+
+### Added
+
+- Support for Minecraft 26.4 on Fabric, NeoForge and Quilt.
+
+### Removed
+
+- Quilt builds for Minecraft 26.2 and 26.3.
+
+## [0.0.3-alpha] - 2026-08-17
+
+### Added
+
+- Support for Minecraft 26.3.
+- NeoForge and Quilt versions of the mod.
