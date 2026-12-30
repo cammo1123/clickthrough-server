@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
 ### Added
 
 - Support for Minecraft 26.1 to 26.1.2.
@@ -42,7 +44,8 @@
 - Support for Minecraft 26.3.
 - NeoForge and Quilt versions of the mod.
 
-[Unreleased]: https://github.com/cammo1123/clickthrough-server/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/cammo1123/clickthrough-server/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/cammo1123/clickthrough-server/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/cammo1123/clickthrough-server/compare/v0.0.4-alpha...v0.1.0
 [0.0.4-alpha]: https://github.com/cammo1123/clickthrough-server/compare/v0.0.3-alpha...v0.0.4-alpha
 [0.0.3-alpha]: https://github.com/cammo1123/clickthrough-server/commits/v0.0.3-alpha
